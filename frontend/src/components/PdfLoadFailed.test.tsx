@@ -1,4 +1,4 @@
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PDF_DOWNLOAD_FAILED, canRetryPdf } from '../utils/pdfDownload';
 import PdfLoadFailed from './PdfLoadFailed';
@@ -12,6 +12,14 @@ describe('PdfLoadFailed', () => {
     expect(html).toContain('Couldn&#x27;t make the PDF. Check your internet and try again.');
     expect(html).toContain('>Try again</button>');
     expect(html).not.toContain('aria-disabled');
+  });
+
+  it('renders error message with error-text class via renderToString', () => {
+    const html = renderToString(
+      <PdfLoadFailed message={PDF_DOWNLOAD_FAILED} retrying={false} onRetry={() => {}} />,
+    );
+    expect(html).toContain('class="error-text"');
+    expect(html).toContain('Couldn&#x27;t make the PDF. Check your internet and try again.');
   });
 
   it('keeps the same button while retrying: aria-disabled and aria-busy, never disabled, new label', () => {
